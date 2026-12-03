@@ -1,11 +1,20 @@
 import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
+import { Newsreader } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { ViewTransitions } from 'next-view-transitions';
 import { cn } from "@/lib/utils";
 import "./globals.css";
+
+// Italic serif for figure captions (components/figure.tsx), used as `font-serif`.
+const serif = Newsreader({
+    subsets: ['latin'],
+    style: ['italic'],
+    variable: '--font-serif',
+    display: 'swap',
+});
 
 export const metadata: Metadata = {
     metadataBase: new URL('https://www.jessedoka.co/'),
@@ -44,7 +53,8 @@ export default function RootLayout({
                 className={cn(
                     'text-black bg-white dark:text-white dark:bg-[#111010]',
                     GeistSans.variable,
-                    GeistMono.variable
+                    GeistMono.variable,
+                    serif.variable
                 )}
             >
                 <body>

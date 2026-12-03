@@ -7,7 +7,9 @@ import Prism from "prismjs";
 import "prism-themes/themes/prism-one-dark.css";
 import remarkGfm from "remark-gfm";
 import { cn } from "@/lib/utils";
-import { Mermaid } from "./mermaid";
+import { Diagram } from "./diagram";
+import { Figure } from "./figure";
+import { MerkleTamper } from "./figures/merkle-tamper";
 
 // import all languages
 import "prismjs/components/prism-jsx";
@@ -189,9 +191,9 @@ function isHighlighted(className?: string) {
 export function Code({ ...props }) {
   let code = props.children.trim();
 
-  // Render mermaid diagrams instead of highlighting the source
+  // Render ```mermaid fences as diagrams (via pele) instead of highlighting the source
   if (props.className === "language-mermaid") {
-    return <Mermaid chart={code} />;
+    return <Diagram source={code} />;
   }
 
   // If no language is specified, return the code block without highlighting
@@ -218,7 +220,7 @@ export function Code({ ...props }) {
 }
 
 export function Pre(props: any) {
-  // Mermaid renders a block-level diagram, and highlighted code renders its own
+  // A diagram is a block-level <div>, and highlighted code renders its own
   // <pre class="language-*">. Skip the wrapper for both: it keeps the HTML valid
   // (no <div> or <pre> nested inside <pre>) and avoids a second layer of padding
   // that pushed the code box in from the text column.
@@ -279,6 +281,8 @@ let components = {
   Callout,
   ProsCard,
   ConsCard,
+  Figure,
+  MerkleTamper,
   code: Code,
   pre: Pre,
   Table,

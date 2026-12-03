@@ -1,5 +1,10 @@
 import "./lib/env.mjs";
 
+// `next dev` evaluates strings (React Refresh, eval source maps), which the CSP
+// blocks without 'unsafe-eval'. Then nothing hydrates in dev. Production builds
+// never need it, so it is only added for the dev server.
+const devScriptSrc = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['next-mdx-remote'],
@@ -22,7 +27,7 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'geolocation=(), microphone=(), camera=()' },
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https:;"
+            value: `default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline'${devScriptSrc} https:; font-src 'self' https: data:; connect-src 'self' https:;`
           },
         ],
       },

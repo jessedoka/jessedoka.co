@@ -28,13 +28,6 @@ vi.mock('next/image', () => ({
   default: (props: Record<string, unknown>) => <img {...props} alt={props.alt as string} />,
 }));
 
-vi.mock('mermaid', () => ({
-  default: {
-    initialize: vi.fn(),
-    render: vi.fn().mockResolvedValue({ svg: '<svg data-testid="mermaid-svg"></svg>' }),
-  },
-}));
-
 // vitest runs with `globals: false`, so Testing Library does not auto-clean between tests.
 afterEach(cleanup);
 
@@ -299,14 +292,38 @@ describe('Code', () => {
     expect(container.querySelector('code')).toHaveAttribute('class', 'language-python');
   });
 
-  it('renders a mermaid block as a diagram container, not highlighted code', async () => {
-    const { container, findByTestId } = render(
-      <Code className="language-mermaid">{'graph TD; A-->B;'}</Code>
+  it('renders a mermaid block as an inline pele SVG, not highlighted code', () => {
+    const { container } = render(
+      <Code className="language-mermaid">{'flowchart TD\n  A["start here"] --> B["finish"]'}</Code>
     );
     // No Prism-highlighted <code> for mermaid blocks
     expect(container.querySelector('code')).not.toBeInTheDocument();
-    // Diagram svg is rendered asynchronously via the mocked mermaid module
-    expect(await findByTestId('mermaid-svg')).toBeInTheDocument();
+    // Rendered synchronously (no client JS), themed by --pele-* CSS variables
+    expect(container.querySelector('svg.pele')).toBeInTheDocument();
+    expect(container).toHaveTextContent('start here');
+    expect(container).toHaveTextContent('finish');
+  });
+
+  it('shows the error and the source for an invalid diagram outside production', () => {
+    const { container } = render(
+      <Code className="language-mermaid">{'this is not a diagram'}</Code>
+    );
+    expect(container.querySelector('svg')).not.toBeInTheDocument();
+    expect(container.querySelector('pre')).toHaveTextContent('Diagram error');
+    expect(container.querySelector('pre')).toHaveTextContent('this is not a diagram');
+  });
+
+  it('throws for an invalid diagram in production so the build fails', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      expect(() =>
+        render(<Code className="language-mermaid">{'this is not a diagram'}</Code>)
+      ).toThrow();
+    } finally {
+      consoleError.mockRestore();
+      vi.unstubAllEnvs();
+    }
   });
 });
 
