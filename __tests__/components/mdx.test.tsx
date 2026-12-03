@@ -1,15 +1,20 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
 import React from 'react';
 import {
   slugify,
   createHeading,
   Table,
+  TableBox,
+  TBody,
+  Th,
+  Td,
   CustomLink,
   Callout,
   ProsCard,
   ConsCard,
   Code,
+  Pre,
 } from '@/components/mdx';
 import { serialize } from 'next-mdx-remote/serialize';
 
@@ -22,6 +27,9 @@ vi.mock('next/link', () => ({
 vi.mock('next/image', () => ({
   default: (props: Record<string, unknown>) => <img {...props} alt={props.alt as string} />,
 }));
+
+// vitest runs with `globals: false`, so Testing Library does not auto-clean between tests.
+afterEach(cleanup);
 
 describe('slugify', () => {
   it('converts to kebab-case', () => {
@@ -85,6 +93,124 @@ describe('Table', () => {
     const data = { headers: ['H'], rows: [['c']] };
     const { container } = render(<Table data={data} />);
     expect(container.querySelector('table')).toBeInTheDocument();
+  });
+
+  it('puts headers in thead and rows in tbody', () => {
+    const data = { headers: ['H'], rows: [['a'], ['b']] };
+    const { container } = render(<Table data={data} />);
+    expect(container.querySelectorAll('thead th')).toHaveLength(1);
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+
+  it('is wrapped in the rounded box', () => {
+    const { container } = render(<Table data={{ headers: ['H'], rows: [['c']] }} />);
+    expect(container.firstElementChild).toHaveClass('rounded-xl');
+  });
+});
+
+describe('TableBox', () => {
+  it('wraps the table in a rounded, bordered box', () => {
+    const { container } = render(
+      <TableBox>
+        <tbody>
+          <tr>
+            <td>cell</td>
+          </tr>
+        </tbody>
+      </TableBox>
+    );
+    const box = container.firstElementChild;
+    expect(box).toHaveClass('rounded-xl', 'border');
+    expect(box?.querySelector('table')).toBeInTheDocument();
+    expect(screen.getByText('cell')).toBeInTheDocument();
+  });
+
+  it('opts out of Tailwind Typography table styles', () => {
+    const { container } = render(
+      <TableBox>
+        <tbody />
+      </TableBox>
+    );
+    expect(container.firstElementChild).toHaveClass('not-prose');
+  });
+
+  it('scrolls wide tables inside the box instead of the page', () => {
+    const { container } = render(
+      <TableBox>
+        <tbody />
+      </TableBox>
+    );
+    const table = container.querySelector('table');
+    expect(table?.parentElement).toHaveClass('overflow-x-auto');
+  });
+});
+
+describe('TBody', () => {
+  it('stripes odd rows so rows alternate', () => {
+    const { container } = render(
+      <table>
+        <TBody>
+          <tr>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>2</td>
+          </tr>
+        </TBody>
+      </table>
+    );
+    const tbody = container.querySelector('tbody');
+    expect(tbody?.className).toContain('[&>tr:nth-child(odd)]:bg-neutral-100');
+    expect(tbody?.className).toContain('dark:[&>tr:nth-child(odd)]:bg-black/50');
+    expect(tbody?.querySelectorAll('tr')).toHaveLength(2);
+  });
+});
+
+describe('Th and Td', () => {
+  it('Th renders a header cell with the header line', () => {
+    render(
+      <table>
+        <thead>
+          <tr>
+            <Th>Name</Th>
+          </tr>
+        </thead>
+      </table>
+    );
+    const th = screen.getByRole('columnheader', { name: 'Name' });
+    expect(th).toHaveClass('border-b', 'font-medium');
+  });
+
+  it('Td rounds the first and last cell so a striped row has rounded ends', () => {
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <Td>cell</Td>
+          </tr>
+        </tbody>
+      </table>
+    );
+    const td = screen.getByRole('cell', { name: 'cell' });
+    expect(td.className).toContain('first:rounded-l-[8px]');
+    expect(td.className).toContain('last:rounded-r-[8px]');
+  });
+
+  it('passes through GFM column alignment (inline textAlign) and extra classes', () => {
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <Td style={{ textAlign: 'right' }} className="extra">
+              9
+            </Td>
+          </tr>
+        </tbody>
+      </table>
+    );
+    const td = screen.getByRole('cell', { name: '9' });
+    expect(td).toHaveStyle({ textAlign: 'right' });
+    expect(td).toHaveClass('extra');
   });
 });
 
@@ -198,6 +324,42 @@ describe('Code', () => {
       consoleError.mockRestore();
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe('Pre', () => {
+  it('does not wrap highlighted code in a second <pre>', () => {
+    // `Code` already renders <pre class="language-*">. A wrapper <pre> would add a
+    // second layer of padding and push the code box in from the text column.
+    const { container } = render(
+      <Pre>
+        <Code className="language-python">{'def foo(): pass'}</Code>
+      </Pre>
+    );
+    const pres = container.querySelectorAll('pre');
+    expect(pres).toHaveLength(1);
+    expect(pres[0]).toHaveClass('language-python');
+    expect(pres[0].parentElement).toBe(container);
+  });
+
+  it('keeps the <pre> wrapper for code that is not highlighted', () => {
+    const { container } = render(
+      <Pre>
+        <Code className="language-unknown">plain text</Code>
+      </Pre>
+    );
+    const pre = container.querySelector('pre');
+    expect(pre).toBeInTheDocument();
+    expect(pre?.querySelector('code')).toHaveTextContent('plain text');
+  });
+
+  it('skips the wrapper for mermaid blocks', () => {
+    const { container } = render(
+      <Pre>
+        <Code className="language-mermaid">{'graph TD; A-->B;'}</Code>
+      </Pre>
+    );
+    expect(container.querySelector('pre')).not.toBeInTheDocument();
   });
 });
 

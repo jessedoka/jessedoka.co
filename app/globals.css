@@ -95,10 +95,17 @@
 }
 
 
+/* Highlighted blocks are a single <pre class="language-*"> (see `Pre` in
+   components/mdx.tsx), so its box lines up with the text column. The prism
+   theme's own margin would otherwise beat Typography's, so set it here. */
+.prose pre[class*="language-"] {
+  margin: 1.7142857em 0;
+}
+
 .prose pre code {
   @apply p-0;
   border: initial;
-  font-size: 1.15em;
+  font-size: 1em;
 }
 
 .prose img {
@@ -139,13 +146,6 @@ input[type='email'] {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-}
-
-table {
-  display: block;
-  max-width: fit-content;
-  overflow-x: auto;
-  white-space: nowrap;
 }
 
 .prose .callout>p {
