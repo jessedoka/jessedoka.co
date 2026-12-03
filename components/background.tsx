@@ -44,16 +44,20 @@ export default function Background({width, height}: {width: number, height: numb
         };
     }, []);
 
+    // The shader is additive light on black, so it needs a dark backdrop to read
+    // at all. In light mode it gets one as an explicit rounded panel — a screen
+    // set into the page — instead of smearing pale glow onto white. In dark mode
+    // the panel colour is the page colour, so it melts out.
     return (
-        <div className="relative w-full max-h-[12rem] overflow-hidden">
+        <div className="relative w-full max-h-[12rem] overflow-hidden rounded-xl bg-[#111010] ring-1 ring-black/10 dark:rounded-none dark:ring-0">
             <canvas
-                className="w-full"
+                className="block w-full"
                 data-fragment-url="worm.frag"
                 width={width}
                 height={height}
                 ref={canvasRef}
             ></canvas>
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent from-[10%] via-transparent via-[30%] to-white dark:to-[#111010] pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent from-[10%] via-transparent via-[30%] to-[#111010] pointer-events-none" />
         </div>
     )
 }
