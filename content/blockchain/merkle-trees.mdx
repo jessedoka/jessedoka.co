@@ -10,6 +10,8 @@ I was building a toy blockchain by following [Learning Blockchains by Building O
 
 It's a binary tree built entirely out of hashes. Hash each piece of data into a leaf, hash each pair of leaves into a parent, hash pairs of parents, and keep climbing until one hash is left at the top: the **Merkle root**.
 
+<Figure caption="Four leaves, two parents, one root. Each hash is made from the two beneath it.">
+
 ```mermaid
 flowchart BT
     L1["h(Alice)"] --> P1["h(L1 + L2)"]
@@ -20,7 +22,15 @@ flowchart BT
     P2 --> R
 ```
 
+</Figure>
+
 That single root is a fingerprint of everything beneath it. Change one character in one leaf and the root changes completely. That's the entire point: a block can carry one 64-character root in its header instead of every transaction, and anyone can still check a transaction against it.
+
+<Figure caption="Change one character in one leaf. Only the hashes above it move. The other branch stays put.">
+
+<MerkleTamper />
+
+</Figure>
 
 So instead of a block hauling around this:
 

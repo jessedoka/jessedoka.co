@@ -6,7 +6,9 @@ import type { ReactNode } from 'react';
 import Prism from "prismjs";
 import "prism-themes/themes/prism-one-dark.css";
 import remarkGfm from "remark-gfm";
-import { Mermaid } from "./mermaid";
+import { Diagram } from "./diagram";
+import { Figure } from "./figure";
+import { MerkleTamper } from "./figures/merkle-tamper";
 
 // import all languages
 import "prismjs/components/prism-jsx";
@@ -139,9 +141,9 @@ export function ConsCard({ title, cons }: {
 export function Code({ ...props }) {
   let code = props.children.trim();
 
-  // Render mermaid diagrams instead of highlighting the source
+  // Render ```mermaid fences as diagrams (via pele) instead of highlighting the source
   if (props.className === "language-mermaid") {
-    return <Mermaid chart={code} />;
+    return <Diagram source={code} />;
   }
 
   // If no language is specified, return the code block without highlighting
@@ -168,7 +170,7 @@ export function Code({ ...props }) {
 }
 
 export function Pre(props: any) {
-  // Mermaid renders a block-level diagram, so skip the <pre> wrapper to keep
+  // A diagram is a block-level <div>, so skip the <pre> wrapper to keep
   // valid HTML (no <div> nested inside <pre>).
   let child = props.children;
   if (child?.props?.className === "language-mermaid") {
@@ -229,6 +231,8 @@ let components = {
   Callout,
   ProsCard,
   ConsCard,
+  Figure,
+  MerkleTamper,
   code: Code,
   pre: Pre,
   Table,

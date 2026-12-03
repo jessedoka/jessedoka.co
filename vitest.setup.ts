@@ -12,6 +12,13 @@ process.env.R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY ?? 'test-sec
 
 import '@testing-library/jest-dom/vitest';
 
+// jsdom's canvas getContext is a "not implemented" stub that logs an error. pele
+// probes it to measure text and falls back to built-in metrics when it returns
+// null, which is also what happens on the server.
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = (() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+}
+
 // jsdom does not implement matchMedia; components that read prefers-color-scheme need it.
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = (query: string) =>
