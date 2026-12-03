@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import Prism from "prismjs";
 import "prism-themes/themes/prism-one-dark.css";
 import remarkGfm from "remark-gfm";
+import { cn } from "@/lib/utils";
 import { Mermaid } from "./mermaid";
 
 // import all languages
@@ -15,34 +16,78 @@ import "prismjs/components/prism-tsx";
 import "prismjs/components/prism-python";
 import "prismjs/components/prism-json";
 
-export function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
-  let headers = data.headers.map((header, index) => (
-    <th key={index} className="px-6 py-4 font-medium  whitespace-nowrap">
-      {header}
-    </th>
-  ))
-  let rows = data.rows.map((row, index) => (
-    <tr key={index} className="border-b ">
-      {row.map((cell, cellIndex) => (
-        <td key={cellIndex} className="px-6 py-4">
-          {cell}
-        </td>
-      ))}
-    </tr>
-  ))
+// Tables: a rounded box, a header line, and alternating (zebra) body rows.
+// Used for both markdown tables (via the `components` map below) and <Table data>.
 
+// GFM column alignment (`:---:`, `---:`) arrives as an inline `textAlign` style,
+// which beats the default `text-left` class below, so no extra handling is needed.
+
+export function TableBox({ children }: { children?: ReactNode }) {
   return (
-    <div className="flex items-center justify-center">
-      <div className="relative">
-        <table className="w-full text-sm text-left rtl:text-right">
-          <thead>
-            <tr>{headers}</tr>
-          </thead>
-          <tbody>{rows}</tbody>
-        </table>
+    // `not-prose` keeps Tailwind Typography's own table rules out of the way.
+    <div className="not-prose my-6 rounded-xl border border-neutral-200 p-2 dark:border-neutral-800">
+      <div className="overflow-x-auto">
+        <table className="w-full border-separate border-spacing-0 text-sm">{children}</table>
       </div>
     </div>
-  )
+  );
+}
+
+export function TBody({ children }: { children?: ReactNode }) {
+  return (
+    <tbody className="[&>tr:nth-child(odd)]:bg-neutral-100 dark:[&>tr:nth-child(odd)]:bg-black/50">
+      {children}
+    </tbody>
+  );
+}
+
+export function Th({ className, ...props }: React.ComponentPropsWithoutRef<'th'>) {
+  return (
+    <th
+      className={cn(
+        'whitespace-nowrap border-b border-neutral-200 px-4 pb-3 pt-2 text-left font-medium text-neutral-500 dark:border-neutral-800 dark:text-neutral-400',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+// Explicit pixel radii: `rounded-lg/md/sm` map to var(--radius) in
+// tailwind.config.ts, and --radius is not defined anywhere, so they render square.
+export function Td({ className, ...props }: React.ComponentPropsWithoutRef<'td'>) {
+  return (
+    <td
+      className={cn(
+        'px-4 py-2.5 text-left tabular-nums text-neutral-700 first:rounded-l-[8px] last:rounded-r-[8px] dark:text-neutral-300',
+        className
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
+  return (
+    <TableBox>
+      <thead>
+        <tr>
+          {data.headers.map((header, index) => (
+            <Th key={index}>{header}</Th>
+          ))}
+        </tr>
+      </thead>
+      <TBody>
+        {data.rows.map((row, index) => (
+          <tr key={index}>
+            {row.map((cell, cellIndex) => (
+              <Td key={cellIndex}>{cell}</Td>
+            ))}
+          </tr>
+        ))}
+      </TBody>
+    </TableBox>
+  );
 }
 
 export function CustomLink(props: any) {
@@ -136,6 +181,11 @@ export function ConsCard({ title, cons }: {
   );
 }
 
+// True when `Code` will render this class as a highlighted block (its own <pre>).
+function isHighlighted(className?: string) {
+  return !!className && !!Prism.languages[className.replace("language-", "")];
+}
+
 export function Code({ ...props }) {
   let code = props.children.trim();
 
@@ -145,7 +195,7 @@ export function Code({ ...props }) {
   }
 
   // If no language is specified, return the code block without highlighting
-  if (!props.className || !Prism.languages[props.className.replace("language-", "")]) {
+  if (!isHighlighted(props.className)) {
     return (
       <code className='font-medium'>{code}</code>
     );
@@ -168,10 +218,13 @@ export function Code({ ...props }) {
 }
 
 export function Pre(props: any) {
-  // Mermaid renders a block-level diagram, so skip the <pre> wrapper to keep
-  // valid HTML (no <div> nested inside <pre>).
+  // Mermaid renders a block-level diagram, and highlighted code renders its own
+  // <pre class="language-*">. Skip the wrapper for both: it keeps the HTML valid
+  // (no <div> or <pre> nested inside <pre>) and avoids a second layer of padding
+  // that pushed the code box in from the text column.
   let child = props.children;
-  if (child?.props?.className === "language-mermaid") {
+  let className = child?.props?.className;
+  if (className === "language-mermaid" || isHighlighted(className)) {
     return child;
   }
   return <pre {...props} />;
@@ -217,13 +270,10 @@ let components = {
   h4: createHeading(4),
   h5: createHeading(5),
   h6: createHeading(6),
-  table: (props: any) => (
-    <div className="overflow-x-auto my-6 flex justify-center">
-      <table className="text-sm border-collapse" {...props} />
-    </div>
-  ),
-  th: (props: any) => <th className="px-6 py-4 font-medium whitespace-nowrap text-left border-b" {...props} />,
-  td: (props: any) => <td className="px-6 py-4 border-b" {...props} />,
+  table: TableBox,
+  tbody: TBody,
+  th: Th,
+  td: Td,
   Image: RoundedImage,
   a: CustomLink,
   Callout,
