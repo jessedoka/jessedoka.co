@@ -10,61 +10,61 @@ import "./globals.css";
 
 // Italic serif for figure captions (components/figure.tsx), used as `font-serif`.
 const serif = Newsreader({
-    subsets: ['latin'],
-    style: ['italic'],
-    variable: '--font-serif',
-    display: 'swap',
+	subsets: ['latin'],
+	style: ['italic'],
+	variable: '--font-serif',
+	display: 'swap',
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://www.jessedoka.co/'),
-    title: { default: 'Jesse Doka', template: '%s | Jesse Doka' },
-    description: 'Developer',
-    openGraph: {
-        title: 'Jesse Doka',
-        description: 'Developer',
-        url: 'https://www.jessedoka.co/',
-        siteName: 'Jesse Doka',
-        locale: 'en_GB',
-        type: 'website',
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            'max-video-preview': -1,
-            'max-image-preview': 'large',
-            'max-snippet': -1,
-        },
-    },
+	metadataBase: new URL('https://www.jessedoka.co/'),
+	title: { default: 'Jesse Doka', template: '%s | Jesse Doka' },
+	description: 'Developer',
+	openGraph: {
+		title: 'Jesse Doka',
+		description: 'Developer',
+		url: 'https://www.jessedoka.co/',
+		siteName: 'Jesse Doka',
+		locale: 'en_GB',
+		type: 'website',
+	},
+	robots: {
+		index: true,
+		follow: true,
+		googleBot: {
+			index: true,
+			follow: true,
+			'max-video-preview': -1,
+			'max-image-preview': 'large',
+			'max-snippet': -1,
+		},
+	},
 };
 
 export default function RootLayout({
-    children,
+	children,
 }: {
-    children: React.ReactNode;
+	children: React.ReactNode;
 }) {
-    return (
-        <ViewTransitions>
-            <html
-                lang="en"
-                className={cn(
-                    'text-black bg-white dark:text-white dark:bg-[#111010]',
-                    GeistSans.variable,
-                    GeistMono.variable,
-                    serif.variable
-                )}
-            >
-                <body>
-                    <main>
-                        {children}
-                    </main>
-                    <Analytics />
-                    <SpeedInsights />
-                </body>
-            </html>
-        </ViewTransitions>
-    );
+	return (
+		<ViewTransitions>
+			<html
+				lang="en"
+				className={cn(
+					'text-black bg-white dark:text-white dark:bg-[#111010]',
+					GeistSans.variable,
+					GeistMono.variable,
+					serif.variable
+				)}
+			>
+				<body>
+					<main>
+						{children}
+					</main>
+					<Analytics />
+					<SpeedInsights />
+				</body>
+			</html>
+		</ViewTransitions>
+	);
 }

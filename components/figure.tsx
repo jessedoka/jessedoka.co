@@ -21,22 +21,22 @@ import type { ReactNode } from 'react';
  *   </Figure>
  */
 export function Figure({
-  caption,
-  children,
+	caption,
+	children,
 }: {
-  caption?: ReactNode;
-  children: ReactNode;
+	caption?: ReactNode;
+	children: ReactNode;
 }) {
-  return (
-    <figure className="not-prose relative my-8">
-      <div className="rounded-sm border border-neutral-200 dark:border-neutral-800 px-2 py-6 sm:px-4 [&_.pele-diagram]:my-0">
-        {children}
-      </div>
-      {caption ? (
-        <figcaption className="mt-3 font-serif italic text-[15px] leading-6 text-neutral-500 dark:text-neutral-400 min-[1200px]:absolute min-[1200px]:top-0 min-[1200px]:left-full min-[1200px]:ml-6 min-[1200px]:mt-0 min-[1200px]:w-52 min-[1400px]:w-64">
-          {caption}
-        </figcaption>
-      ) : null}
-    </figure>
-  );
+	return (
+		<figure className="not-prose relative my-8">
+			<div className="rounded-sm border border-neutral-200 dark:border-neutral-800 px-2 py-6 sm:px-4 [&_.pele-diagram]:my-0">
+				{children}
+			</div>
+			{caption ? (
+				<figcaption className="mt-3 font-serif italic text-[15px] leading-6 text-neutral-500 dark:text-neutral-400 min-[1200px]:absolute min-[1200px]:top-0 min-[1200px]:left-full min-[1200px]:ml-6 min-[1200px]:mt-0 min-[1200px]:w-52 min-[1400px]:w-64">
+					{caption}
+				</figcaption>
+			) : null}
+		</figure>
+	);
 }

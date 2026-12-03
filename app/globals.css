@@ -1,11 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
 
 ::selection {
-  background-color: #47a3f3;
-  color: #fefefe;
+	background-color: #47a3f3;
+	color: #fefefe;
 }
 
 /*
@@ -14,162 +14,162 @@
  * Dark values follow prefers-color-scheme, matching `darkMode: 'media'`.
  */
 :root {
-  --pele-bg: #ffffff;
-  --pele-fg: #171717;
-  --pele-muted: #737373;
-  --pele-line: #525252;
-  --pele-surface: #ffffff;
-  --pele-surface-alt: #f5f5f5;
-  --pele-border: #525252;
-  --pele-accent: #47a3f3;
-  --pele-radius: 6px;
-  --pele-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --pele-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+	--pele-bg: #ffffff;
+	--pele-fg: #171717;
+	--pele-muted: #737373;
+	--pele-line: #525252;
+	--pele-surface: #ffffff;
+	--pele-surface-alt: #f5f5f5;
+	--pele-border: #525252;
+	--pele-accent: #47a3f3;
+	--pele-radius: 6px;
+	--pele-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	--pele-font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --pele-series-1: #47a3f3;
-  --pele-series-2: #e0a100;
-  --pele-series-3: #3da16b;
-  --pele-series-4: #e5484d;
-  --pele-series-5: #8e6bd8;
-  --pele-series-6: #1fa7a8;
-  --pele-series-7: #e07a3f;
-  --pele-series-8: #8a8a8a;
+	--pele-series-1: #47a3f3;
+	--pele-series-2: #e0a100;
+	--pele-series-3: #3da16b;
+	--pele-series-4: #e5484d;
+	--pele-series-5: #8e6bd8;
+	--pele-series-6: #1fa7a8;
+	--pele-series-7: #e07a3f;
+	--pele-series-8: #8a8a8a;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --pele-bg: #111010;
-    --pele-fg: #f5f5f5;
-    --pele-muted: #a3a3a3;
-    --pele-line: #a3a3a3;
-    --pele-surface: #111010;
-    --pele-surface-alt: #1c1b1b;
-    --pele-border: #a3a3a3;
+	:root {
+		--pele-bg: #111010;
+		--pele-fg: #f5f5f5;
+		--pele-muted: #a3a3a3;
+		--pele-line: #a3a3a3;
+		--pele-surface: #111010;
+		--pele-surface-alt: #1c1b1b;
+		--pele-border: #a3a3a3;
 
-    --pele-series-1: #5eb0f7;
-    --pele-series-2: #f0b429;
-    --pele-series-3: #4cb97f;
-    --pele-series-4: #f26b6f;
-    --pele-series-5: #a58ae6;
-    --pele-series-6: #3dbfc0;
-    --pele-series-7: #f09457;
-    --pele-series-8: #a3a3a3;
-  }
+		--pele-series-1: #5eb0f7;
+		--pele-series-2: #f0b429;
+		--pele-series-3: #4cb97f;
+		--pele-series-4: #f26b6f;
+		--pele-series-5: #a58ae6;
+		--pele-series-6: #3dbfc0;
+		--pele-series-7: #f09457;
+		--pele-series-8: #a3a3a3;
+	}
 }
 
 .prose .anchor {
-  @apply absolute invisible no-underline;
+	@apply absolute invisible no-underline;
 
-  margin-left: -1em;
-  padding-right: 0.5em;
-  width: 80%;
-  max-width: 700px;
-  cursor: pointer;
+	margin-left: -1em;
+	padding-right: 0.5em;
+	width: 80%;
+	max-width: 700px;
+	cursor: pointer;
 }
 
 .anchor:hover {
-  @apply visible;
+	@apply visible;
 }
 
 .prose a {
-  @apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
+	@apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
 }
 
 .prose .anchor:after {
-  @apply text-neutral-300 dark:text-neutral-700;
-  content: '#';
+	@apply text-neutral-300 dark:text-neutral-700;
+	content: '#';
 }
 
 .prose *:hover>.anchor {
-  @apply visible;
+	@apply visible;
 }
 
 .prose pre {
-  /* background should be hidden */
-  @apply bg-transparent;
+	/* background should be hidden */
+	@apply bg-transparent;
 
 }
 
 .prose code {
-  @apply px-1 py-0.5 rounded-lg;
+	@apply px-1 py-0.5 rounded-lg;
 }
 
 
 /* Highlighted blocks are a single <pre class="language-*"> (see `Pre` in
-   components/mdx.tsx), so its box lines up with the text column. The prism
-   theme's own margin would otherwise beat Typography's, so set it here. */
+	 components/mdx.tsx), so its box lines up with the text column. The prism
+	 theme's own margin would otherwise beat Typography's, so set it here. */
 .prose pre[class*="language-"] {
-  margin: 1.7142857em 0;
+	margin: 1.7142857em 0;
 }
 
 .prose pre code {
-  @apply p-0;
-  border: initial;
-  font-size: 1em;
+	@apply p-0;
+	border: initial;
+	font-size: 1em;
 }
 
 .prose img {
-  /* Don't apply styles to next/image */
-  @apply m-0;
+	/* Don't apply styles to next/image */
+	@apply m-0;
 }
 
 .prose h2,
 h3,
 h4 {
-  @apply font-medium tracking-tighter !important;
+	@apply font-medium tracking-tighter !important;
 }
 
 .prose strong {
-  @apply font-medium;
+	@apply font-medium;
 }
 
 .prose> :first-child {
-  /* Override removing top margin, causing layout shift */
-  margin-top: 1.25em !important;
-  margin-bottom: 1.25em !important;
+	/* Override removing top margin, causing layout shift */
+	margin-top: 1.25em !important;
+	margin-bottom: 1.25em !important;
 }
 
 pre::-webkit-scrollbar {
-  display: none;
+	display: none;
 }
 
 pre {
-  -ms-overflow-style: none;
-  /* IE and Edge */
-  scrollbar-width: none;
-  /* Firefox */
+	-ms-overflow-style: none;
+	/* IE and Edge */
+	scrollbar-width: none;
+	/* Firefox */
 }
 
 /* Remove Safari input shadow on mobile */
 input[type='text'],
 input[type='email'] {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
 }
 
 .prose .callout>p {
-  margin: 0 !important;
+	margin: 0 !important;
 }
 
 .title {
-  text-wrap: balance;
+	text-wrap: balance;
 }
 
 ::view-transition-old(root) {
-  animation: 300ms ease-out both vt-fade-blur-out;
+	animation: 300ms ease-out both vt-fade-blur-out;
 }
 
 ::view-transition-new(root) {
-  animation: 300ms ease-in both vt-fade-blur-in;
+	animation: 300ms ease-in both vt-fade-blur-in;
 }
 
 @keyframes vt-fade-blur-out {
-  from { opacity: 1; filter: blur(0px); }
-  to   { opacity: 0; filter: blur(6px); }
+	from { opacity: 1; filter: blur(0px); }
+	to   { opacity: 0; filter: blur(6px); }
 }
 
 @keyframes vt-fade-blur-in {
-  from { opacity: 0; filter: blur(6px); }
-  to   { opacity: 1; filter: blur(0px); }
+	from { opacity: 0; filter: blur(6px); }
+	to   { opacity: 1; filter: blur(0px); }
 }

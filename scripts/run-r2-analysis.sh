@@ -3,7 +3,7 @@
 
 # Load environment variables from .env.local if it exists
 if [ -f .env.local ]; then
-    export $(grep -v '^#' .env.local | xargs)
+	export $(grep -v '^#' .env.local | xargs)
 fi
 
 # Set NODE_ENV if not already set
